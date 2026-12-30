@@ -356,6 +356,27 @@ def main() -> int:
             print(f"[!] {exc}", file=sys.stderr)
             return 1
 
+        # Graceful degradation: features may declare "requires_tree" (a source tree kept
+        # outside the distributed repo, e.g. experiments/ from the private research branch).
+        # When it is absent on this machine, demote that feature to its compiled inert stub
+        # instead of failing the whole build. See docs/TOOLS_AND_BUILD.md.
+        degraded_ids = [
+            fid for fid in enabled_ids
+            if feat_map[fid].get("requires_tree")
+            and not (SDK_DIR / feat_map[fid]["requires_tree"]).exists()
+        ]
+        if degraded_ids:
+            degraded = set(degraded_ids)
+            for fid in degraded_ids:
+                print(
+                    "[!] Feature '" + fid + "' requires '" + feat_map[fid]["requires_tree"]
+                    + "', which is not present in this checkout; building without it "
+                    + "(inert stub, menu item inactive).",
+                    file=sys.stderr,
+                )
+            enabled_ids = [fid for fid in enabled_ids if fid not in degraded]
+            auto_added_ids = [fid for fid in auto_added_ids if fid not in degraded]
+            disabled_ids = [f["id"] for f in manifest["features"] if f["id"] not in set(enabled_ids)]
         build_srcs = [SDK_DIR / p for p in manifest["core_sources"]]
         seen_src = {p.resolve() for p in build_srcs}
         need_kmod = False
