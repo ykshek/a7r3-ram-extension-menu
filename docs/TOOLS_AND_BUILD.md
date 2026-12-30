@@ -195,3 +195,4 @@ ffmpeg -i source_sound.mp3 -c:a pcm_s16le -ar 24000 -ac 1 shutter_01.wav
 3. **临时桌面 GUI（Release 打包来源，不入库）**：
    - `experiments/phase1c_ptp_raw/dist/A7R3_PTP_Raw_GUI.exe`（`32,146,513 B`）
 4. **验收报告**：详见 `experiments/phase1c_ptp_raw/ACCEPTANCE.md`。
+5. **编译依赖**：`src/modules/a7r3_ptp_raw.c` 需要 `experiments/phase1c_ptp_raw/a7r3_dma_abi.h`（私有研究树，不随仓库分发）。该文件缺失时，`tools/build_addon.py` 会按清单中的 `requires_tree` 自动将 ptp_raw 降级为 inert stub（编译通过、菜单项不可用；该功能默认关闭，不影响其他模块），不再导致整体编译失败。需要完整功能时，只能在持有维护者私有研究树（Gitea `private/research` 分支，不随本仓库分发）的环境中恢复 `experiments/` 后重新构建；对外部贡献者而言，stub 降级即为预期行为。

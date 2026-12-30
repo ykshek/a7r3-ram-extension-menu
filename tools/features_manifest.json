@@ -394,6 +394,7 @@
       "name_zh": "USB 3.0 PTP RAW 直出",
       "category": "tab4",
       "sources": ["src/modules/a7r3_ptp_raw.c"],
+      "requires_tree": "experiments/phase1c_ptp_raw/a7r3_dma_abi.h",
       "requires": [],
       "requires_kmod": true,
       "default": true,
