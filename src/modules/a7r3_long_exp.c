@@ -68,7 +68,6 @@ static const struct {
 };
 
 static int g_installed;
-static unsigned long g_vu2_base;
 
 /* GOT & vtable hook state */
 static volatile unsigned long *g_ds_read_got;
@@ -472,7 +471,6 @@ int a7r3_long_exp_install(void)
         a7r3_log_str("SDK_LEXP_NO_LIBOBJ\n");
         return -1;
     }
-    g_vu2_base = vu2_base;
 
     ds_slot        = (volatile unsigned long *)(vu2_base + VU2_DATASVC_READ_GOT);
     create_ev_slot = (volatile unsigned long *)(libobj_base + LIBOBJ_CREATE_REQ_EV_GOT);

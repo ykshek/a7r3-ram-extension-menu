@@ -28,7 +28,6 @@ static uint8_t g_orig_bytes[12];
 static uint32_t g_tramp_words[5]; /* 12-byte prologue + ldr pc, [pc, #0] + ret_addr */
 
 static uint32_t g_frames_binned = 0u;
-static uint32_t g_last_in_wh = 0u;
 static uint32_t g_last_out_wh = 0u;
 static uint32_t g_last_out_bytes = 0u;
 static uint32_t g_last_ext_cnt = 0u;
@@ -539,7 +538,6 @@ static void pbin_process(uint8_t *raw_info_area)
     }
 
     g_frames_binned++;
-    g_last_in_wh     = ((uint32_t)in_w << 16) | in_h;
     g_last_out_wh    = ((uint32_t)out_w << 16) | out_h;
     g_last_out_bytes = new_raw_bytes;
     a7r3_log_hex("SDK_PBIN_OUT_WH=", g_last_out_wh);

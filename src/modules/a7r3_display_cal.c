@@ -151,7 +151,6 @@ static uint16_t g_want_s0_lut16;
 static int g_tpl_dirty;
 static int g_lut_modified;
 static int g_commit_pending;
-static uint32_t g_rearm_cnt;
 static volatile unsigned g_dcal_lock;
 static uint32_t g_last_panel = 0xFFFFFFFFu;
 static uint32_t g_last_slot = 0xFFFFFFFFu;
@@ -1320,7 +1319,6 @@ int a7r3_display_cal_install(void)
     g_rep_key = 0u;
     g_nav_head = 0u;
     g_nav_tail = 0u;
-    g_rearm_cnt = 0u;
     g_stock_saved = 0;
     g_want_s0_mtx0 = 0u;
     g_want_s0_lut16 = 0u;
@@ -1677,7 +1675,6 @@ void a7r3_display_cal_tick(void)
 
         if (need_reapply) {
             (void)apply_current_locked(1, 0);
-            g_rearm_cnt++;
         }
     }
 

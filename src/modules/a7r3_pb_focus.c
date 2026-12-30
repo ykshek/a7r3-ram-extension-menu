@@ -119,7 +119,6 @@ static uint8_t g_exif_ring[EXIF_RING_SLOTS][EXIF_BUF_SIZE] __attribute__((aligne
 static struct mpr_buffer_area g_exif_areas[EXIF_RING_SLOTS];
 static volatile unsigned g_exif_slot_idx;
 
-static unsigned long g_mpr_base;
 static unsigned long g_obj_base;
 static unsigned long g_vu2_base;
 
@@ -354,7 +353,6 @@ static vzp_exit_fn g_real_idx_exit;
 static vzp_ev_fn   g_real_idx_ev;
 static vzp_act_fn  g_real_idx_act;
 
-static unsigned long g_vu3_base;
 static int g_vzp_hooked;
 static volatile unsigned long *g_vzp_dtor1_slot;
 static volatile unsigned long *g_vzp_dtor2_slot;
@@ -1476,7 +1474,6 @@ static void pbz_try_hook_vu3(void)
         return;
     }
 
-    g_vu3_base = vu3_base;
     g_orig_vzp_dtor1 = *dtor1_slot;
     g_orig_vzp_dtor2 = *dtor2_slot;
     g_orig_vzp_open  = *open_slot;
@@ -1712,7 +1709,6 @@ int a7r3_pb_focus_install(void)
         g_exif_areas[i].rsv1 = 0u;
     }
 
-    g_mpr_base = mpr_base;
     g_obj_base = obj_base;
     g_vu2_base = vu2_base;
 

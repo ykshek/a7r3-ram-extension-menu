@@ -211,8 +211,7 @@ static struct a7r3_menu_exit_sm g_br_exit_sm;
 static volatile int g_br_loading;
 static volatile int g_br_load_pct;
 static volatile int g_br_load_done;
-static int          g_br_cur_loaded = -1;
-static uint32_t     g_br_dec_w, g_br_dec_h, g_br_dec_orient;
+static uint32_t     g_br_dec_w, g_br_dec_h;
 static uint32_t     g_br_disp_w, g_br_disp_h, g_br_off_x, g_br_off_y;
 static uint8_t      g_br_exif[4096];
 static uint16_t     g_br_canvas[A7R3_FB_W * A7R3_FB_H] __attribute__((aligned(4)));
@@ -280,10 +279,6 @@ static vu2_query_fn      g_query_model;
 static vu2_pl_find_fn    g_pl_find;
 static vu2_pi_get_fn     g_pi_get;
 
-static mpr_unload_load_fn   g_mpr_unload;
-static mpr_unload_load_fn   g_mpr_load;
-static mpr_slot_media_id_fn g_mpr_slot_media_id;
-
 static void *volatile         g_mpr_if;
 static volatile unsigned long g_mpr_media_id;
 static volatile uint32_t      g_prereg_ltm0, g_prereg_ltm1, g_prereg_ltm2;
@@ -317,8 +312,6 @@ static uint8_t  g_shot1_exif[SWJ_EXIF_MAX_BYTES];
 
 static char g_ref_name[32];
 static char g_shot1_dir[80];
-static char g_shot1_dch;
-static uint8_t g_shot1_is_tntfs;
 
 /* Ghost overlay preview (RGBA4444, 4-byte aligned for 32-bit pair clears) */
 static uint16_t g_ghost_px[GHOST_W * GHOST_H] __attribute__((aligned(4)));
@@ -2094,8 +2087,6 @@ static int decode_shot1_full(const struct dexp_file_ref *s1)
     g_shot1_exif_len = info.exif_len;
     d_scopy(g_ref_name, s1->name, sizeof(g_ref_name));
     d_scopy(g_shot1_dir, s1->dir, sizeof(g_shot1_dir));
-    g_shot1_dch = s1->dch;
-    g_shot1_is_tntfs = s1->is_tntfs;
     d_scopy(g_cached_s1_path, s1->path, sizeof(g_cached_s1_path));
     return 0;
 }
@@ -2731,7 +2722,6 @@ static void br_fit_dims(uint32_t pw, uint32_t ph)
 {
     g_br_dec_w = pw;
     g_br_dec_h = ph;
-    g_br_dec_orient = 1u;
     if (pw * 426u >= ph * 640u) {
         g_br_disp_w = 640u;
         g_br_disp_h = d_udiv32(640u * ph, pw);
@@ -2849,7 +2839,6 @@ static void *br_load_worker(void *arg)
             rc = swj_decode_stream(mem_rd_cb, &mr, on_br_row, NULL, NULL, 0u, &info);
             if (rc == SWJ_OK) {
                 fast_ok = 1;
-                g_br_cur_loaded = idx;
                 br_draw_chrome(NULL);
             } else if (rc == SWJ_ERR_ABORT) {
                 g_br_loading = 0;
@@ -2899,7 +2888,6 @@ static void *br_load_worker(void *arg)
     rc = swj_decode_stream(sd_read_cb, &io, on_br_row, NULL, g_br_exif, sizeof(g_br_exif), &info);
     sd_close_io(io.fp, g_br_list[idx].is_tntfs, mtx);
     if (rc == SWJ_OK) {
-        g_br_cur_loaded = idx;
         br_draw_chrome(NULL);
     } else if (rc != SWJ_ERR_ABORT) {
         br_draw_chrome("DECODE ERR");
@@ -3025,14 +3013,13 @@ static int dexp_touch_cb(int x, int y, int phase, unsigned ms)
  * ========================================================================= */
 int a7r3_dexp_install(void)
 {
-    unsigned long biz, fsys, mc, vu2, mpr;
+    unsigned long biz, fsys, mc, vu2;
     if (g_installed) return 0;
 
     biz  = a7r3_mod_base("/libBizFw.so");
     fsys = a7r3_mod_base("/libInfraFsys.so");
     mc   = a7r3_mod_base("/libInfraMediaCommon.so");
     vu2  = a7r3_mod_base("/viewUnified2.so");
-    mpr  = a7r3_mod_base("/libmpr.so");
 
     if (biz) {
         g_dmm_ctor  = (dmm_ctor_fn)(biz + BIZ_DMMCH_CTOR);
@@ -3077,11 +3064,6 @@ int a7r3_dexp_install(void)
         g_query_model    = (vu2_query_fn)(vu2 + VU2_QUERY_MODEL_PLT);
         g_pl_find        = (vu2_pl_find_fn)(vu2 + VU2_PARAMLIST_FIND);
         g_pi_get         = (vu2_pi_get_fn)(vu2 + VU2_PARAMINT_GET);
-    }
-    if (mpr) {
-        g_mpr_unload        = (mpr_unload_load_fn)(mpr + MPR_UNLOAD);
-        g_mpr_load          = (mpr_unload_load_fn)(mpr + MPR_LOAD);
-        g_mpr_slot_media_id = (mpr_slot_media_id_fn)(mpr + MPR_SLOT_MEDIA_ID);
     }
 
     if (!g_disp_dev_map) {
@@ -3416,7 +3398,6 @@ void a7r3_dexp_tick(void)
         a7r3_fb_set_guard_active(1);
         a7r3_input_set_swallow(1, 1);
         g_br_open = 1;
-        g_br_cur_loaded = -1;
         br_scan_files();
         g_br_idx = 0;
         a7r3_draw_clear(g_br_canvas, A7R3_RGBA4444(0u, 0u, 0u, 0xfu));
