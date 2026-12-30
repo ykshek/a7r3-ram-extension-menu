@@ -59,8 +59,6 @@ static int g_max_move;
 static unsigned g_start_ms;
 static int g_pinch_anchor;
 static int g_pinch_started_enlarged;
-static int g_pinch_last_ratio = -1;
-static int g_pinch_entered_enlarge;
 static int g_pan_moved;
 static unsigned g_pinch_base_ratio;
 static int g_pinch_base_gap;
@@ -118,7 +116,6 @@ static void reset_gesture_state(void)
     g_start_ms = 0u;
     g_pinch_anchor = 0;
     g_pinch_started_enlarged = 0;
-    g_pinch_last_ratio = -1;
     g_pan_moved = 0;
     g_pinch_base_ratio = 0u;
     g_pinch_base_gap = 0;
@@ -337,12 +334,9 @@ static int fire_pinch(int dir, int cur_dist)
              * on frame 0 — zero flash of max zoom, zero step-down delay. */
             a7r3_pb_zoom_arm_min_entry();
             a7r3_input_send_key_click(A7R3_KEY_TELE, 20u);
-            g_pinch_entered_enlarge = 1;
-            g_pinch_last_ratio = -1;
         } else if (a7r3_pb_zoom_is_ready()) {
             /* Direct ModelPbZoom ("@M059") MagMode=1 zoom-in burst. */
             (void)a7r3_pb_zoom_step(+1, steps);
-            g_pinch_last_ratio = -1;
         } else {
             return 0;
         }
@@ -381,8 +375,6 @@ static int fire_pinch(int dir, int cur_dist)
                  * transition instead of ViewZoomPb action 18. */
                 a7r3_input_send_key_click(A7R3_KEY_WIDE, 20u);
                 a7r3_log_hex("SDK_GES_ZOOM_EXIT=", (unsigned long)(unsigned)ratio);
-                g_pinch_entered_enlarge = 0;
-                g_pinch_last_ratio = -1;
                 g_last_pinch_ms = now;
                 g_ges_pinches++;
                 g_state = GES_WAIT_ALL_UP;
@@ -390,7 +382,6 @@ static int fire_pinch(int dir, int cur_dist)
             }
             /* Direct ModelPbZoom ("@M059") MagMode=2 zoom-out burst. */
             (void)a7r3_pb_zoom_step(-1, steps);
-            g_pinch_last_ratio = ratio;
             a7r3_log_hex("SDK_GES_ZOOM_RATIO=", (unsigned long)(unsigned)ratio);
         } else {
             return 0;
@@ -454,7 +445,6 @@ static void enter_pinch(void)
     g_state = GES_PINCH;
     g_pinch_anchor = (d0 >= PINCH_MIN_ANCHOR_PX) ? d0 : 0;
     g_pinch_started_enlarged = a7r3_pb_focus_in_enlarge();
-    g_pinch_last_ratio = -1;
     if (g_pinch_started_enlarged)
         latch_prop_pinch(d0);
     else {
@@ -507,7 +497,6 @@ static void step_pinch(void)
                 if ((unsigned)(now - g_last_pinch_ms) >= PINCH_PROP_COOLDOWN_MS) {
                     a7r3_input_drain_taps();
                     a7r3_input_send_key_click(A7R3_KEY_WIDE, 20u);
-                    g_pinch_entered_enlarge = 0;
                     g_pinch_base_ratio = 0u;
                     g_pinch_base_gap = 0;
                     g_last_pinch_ms = now;
@@ -706,8 +695,6 @@ void a7r3_gesture_tick(void)
                 if (ev.fid == g_one_fid && !g_pan_moved)
                     eval_swipe(&ev);
                 g_pan_moved = 0;
-                if (!a7r3_pb_focus_in_enlarge())
-                    g_pinch_entered_enlarge = 0;
                 g_state = (active_slot_count() == 0) ? GES_IDLE : GES_WAIT_ALL_UP;
             } else if (g_state == GES_FN_SWIPE) {
                 if (g_fn_swiped) {

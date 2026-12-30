@@ -675,8 +675,6 @@ typedef int (*mgr_exec_fn)(void *mgr, int proc_id);
 
 /* Hook state */
 static int g_tab7_installed;
-static unsigned long g_vu2_base;
-static unsigned long g_obj_base;
 
 static struct cmn_setting_node *g_root_node;
 static void **g_orig_root_children;
@@ -4468,8 +4466,6 @@ int a7r3_native_tab7_install(void)
         a7r3_log_str("SDK_TAB7_NO_MOD\n");
         return -1;
     }
-    g_vu2_base = vu2_base;
-    g_obj_base = obj_base;
     g_icon_set_scaling = (gen_icon_set_bool_fn)(obj_base + LIBOBJ_ICON_SET_SCALING);
     g_icon_set_filter  = (gen_icon_set_bool_fn)(obj_base + LIBOBJ_ICON_SET_FILTER);
 

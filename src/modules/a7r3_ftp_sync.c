@@ -152,9 +152,6 @@ static ftp_prfile_fsnext_fn     g_fsnext;
 static ftp_pf2_fopen_fn         g_pf2_open;
 static ftp_pf2_fread_fn         g_pf2_read;
 static ftp_pf2_fclose_fn        g_pf2_close;
-static ftp_tntfs_opendir_fn     g_t_opendir;
-static ftp_tntfs_readdir_fn     g_t_readdir;
-static ftp_tntfs_closedir_fn    g_t_closedir;
 static ftp_tntfs_fopen_fn       g_t_open;
 static ftp_tntfs_fread_fn       g_t_read;
 static ftp_tntfs_fclose_fn      g_t_close;
@@ -1618,9 +1615,6 @@ int a7r3_ftp_sync_install(void)
     }
     mc_base = a7r3_mod_base("/libInfraMediaCommon.so");
     if (mc_base) {
-        g_t_opendir  = (ftp_tntfs_opendir_fn)(uintptr_t)(mc_base + MC_TNTFS_OPENDIR);
-        g_t_closedir = (ftp_tntfs_closedir_fn)(uintptr_t)(mc_base + MC_TNTFS_CLOSEDIR);
-        g_t_readdir  = (ftp_tntfs_readdir_fn)(uintptr_t)(mc_base + MC_TNTFS_READDIR);
         g_t_open     = (ftp_tntfs_fopen_fn)(uintptr_t)(mc_base + MC_TNTFS_FOPEN);
         g_t_close    = (ftp_tntfs_fclose_fn)(uintptr_t)(mc_base + MC_TNTFS_FCLOSE);
         g_t_read     = (ftp_tntfs_fread_fn)(uintptr_t)(mc_base + MC_TNTFS_FREAD);

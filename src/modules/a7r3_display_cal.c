@@ -106,7 +106,6 @@ static int g_lut_saved;
 static uint32_t g_stock_lut[VPH_LUT_WORDS];
 static uint32_t g_want_lut[VPH_LUT_WORDS];
 static int g_want_preset = -1;
-static uint32_t g_rearm_cnt;
 static volatile unsigned g_dcal_lock;
 static long g_dev_mmap_err;
 static uint32_t g_last_dev = 0xFFFFFFFFu;
@@ -1157,7 +1156,6 @@ int a7r3_display_cal_install(void)
     g_rep_key = 0u;
     g_nav_head = 0u;
     g_nav_tail = 0u;
-    g_rearm_cnt = 0u;
     g_stock_saved = 0;
     g_lut_saved = 0;
     g_want_preset = -1;
@@ -1505,7 +1503,6 @@ void a7r3_display_cal_tick(void)
                                 if (g_lut_saved)
                                     write_lut_to_regs(reg, g_want_lut);
                                 a7r3_dsb();
-                                g_rearm_cnt++;
                             }
                         }
                     }
